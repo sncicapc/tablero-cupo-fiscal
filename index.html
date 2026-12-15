@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distribución de cupo fiscal · APC-Colombia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --brand: #1d3767;          /* azul principal */
+    --brand-dark: #142748;
+    --accent: #c49a4a;         /* dorado de acento */
+    --bar: #1d3767;            /* barras de una sola serie */
+    --tint: #eef1f7;           /* fondo de hover / selección */
+    --tint-2: #d6dcea;
+    --brand-2: #1d3767;
+    --page: #ffffff;
+    --surface: #fafaf8;
+    --border: #e6e3dc;
+    --grid: #ebe8e1;
+    --text: #1c2230;
+    --text-2: #4a5060;
+    --text-3: #6b7080;
+    /* categórica validada (CVD y contraste): azul, dorado, verde azulado, terracota */
+    --s1: #2f5597;  /* Unión Europea */
+    --s2: #cf9a2c;  /* BID */
+    --s3: #0f9886;  /* Banco Mundial */
+    --s4: #c4574f;  /* AECID */
+    --other: #a8a6a0;
+    --track: #dde3ee;
+    --focus: #c49a4a;
+    --radius: 10px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--text);
+    font-family: "Nunito Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px; line-height: 1.45;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 16px 32px; }
+  header.top {
+    position: relative; overflow: hidden; color: #fff;
+    background: linear-gradient(120deg, var(--brand) 0%, var(--brand-dark) 100%);
+    border-bottom: 3px solid var(--accent);
+  }
+  header.top::after {
+    content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 24%;
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    clip-path: polygon(38% 0, 100% 0, 100% 100%, 0 100%);
+  }
+  header.top .wrap { position: relative; z-index: 1; }
+  header.top .wrap { padding-top: 22px; padding-bottom: 22px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .head-text { min-width: 0; }
+  .logo { flex: none; background: #fff; border-radius: 10px; padding: 8px 14px; line-height: 0; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .logo img { height: 58px; width: auto; display: block; }
+  h1 { font-size: clamp(22px, 3vw, 30px); margin: 0 0 6px; font-weight: 700; line-height: 1.2; }
+  header.top p.sub { margin: 0; opacity: .9; max-width: 720px; }
+  header.top p.meta { margin-top: 6px; font-size: 13px; opacity: .75; }
+  h2 { font-size: 17px; margin: 0 0 2px; font-weight: 600; }
+  .card-sub { color: var(--text-2); font-size: 13px; margin: 0 0 12px; }
+
+  /* Filtros */
+  .filters {
+    position: sticky; top: 0; z-index: 5; background: var(--page);
+    border-bottom: 1px solid var(--border); margin: 0 -16px 20px; padding: 12px 16px;
+  }
+  .filters-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }
+  .field { display: flex; flex-direction: column; gap: 3px; flex: 1 1 130px; min-width: 0; }
+  .field label { font-size: 12px; font-weight: 600; color: var(--text-2); }
+  select, input[type=search] {
+    font: inherit; font-size: 14px; padding: 7px 10px; border: 1px solid #c9c8c2; border-radius: 6px;
+    background: #fff; color: var(--text); width: 100%; min-width: 0;
+  }
+  button { font: inherit; cursor: pointer; }
+  .field .flabel { font-size: 12px; font-weight: 700; color: var(--text-2); }
+  .ms { position: relative; }
+  .ms-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px; width: 100%;
+    font-size: 14px; padding: 7px 10px; border: 1px solid #c9c8c2; border-radius: 6px; background: #fff; color: var(--text); text-align: left;
+  }
+  .ms-btn .ms-val { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .ms-btn .ms-val.on { color: var(--brand); font-weight: 700; }
+  .ms-btn::after { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--text-2); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg) translate(-2px, -2px); }
+  .ms-pop {
+    position: absolute; top: calc(100% + 4px); left: 0; z-index: 30; min-width: 100%; width: max-content; max-width: min(380px, 92vw);
+    background: #fff; border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.14); padding: 8px;
+  }
+  .ms-pop[hidden] { display: none; }
+  .ms-pop input[type=search] { margin-bottom: 6px; font-size: 13px; padding: 6px 8px; }
+  .ms-list { max-height: 260px; overflow-y: auto; display: flex; flex-direction: column; }
+  .ms-list label { display: flex; gap: 8px; align-items: flex-start; padding: 5px 6px; border-radius: 4px; font-size: 13px; cursor: pointer; font-weight: 400; color: var(--text); }
+  .ms-list label:hover { background: var(--tint); }
+  .ms-list label[hidden] { display: none; }  /* display:flex anula el atributo hidden */
+  .ms-list input { margin: 2px 0 0; accent-color: var(--brand); flex: none; }
+  .ms-acts { display: flex; justify-content: space-between; gap: 8px; border-top: 1px solid var(--grid); margin-top: 6px; padding-top: 6px; }
+  .linkbtn { background: none; border: 0; color: var(--brand); font-size: 13px; font-weight: 700; padding: 4px 6px; border-radius: 4px; }
+  .linkbtn:hover { background: var(--tint); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chips:empty { display: none; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 4px 3px 10px; border-radius: 999px;
+    background: var(--tint); color: var(--brand); border: 1px solid var(--tint-2); max-width: 100%;
+  }
+  .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chip b { font-weight: 700; color: var(--text-2); }
+  .chip button { border: 0; background: none; color: var(--brand); font-size: 15px; line-height: 1; padding: 0 5px; border-radius: 50%; }
+  .chip button:hover { background: var(--tint-2); }
+  .btn {
+    font-size: 14px; padding: 7px 14px; border-radius: 6px; border: 1px solid var(--brand-2);
+    background: #fff; color: var(--brand); font-weight: 600; white-space: nowrap;
+  }
+  .btn:hover { background: var(--tint); }
+  .btn[disabled] { opacity: .45; cursor: default; background: #fff; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  /* KPIs */
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 20px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; }
+  .kpi .lab { font-size: 13px; color: var(--text-2); }
+  .kpi .val { font-size: 26px; font-weight: 800; margin-top: 2px; font-variant-numeric: proportional-nums; }
+  .kpi .note { font-size: 12px; color: var(--text-3); }
+
+  /* Gráficos */
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; min-width: 0; }
+  .card.full { grid-column: 1 / -1; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; color: var(--text-2); margin: 0 0 8px; padding: 0; list-style: none; }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  .sw { width: 12px; height: 12px; border-radius: 3px; display: inline-block; flex: none; }
+  svg text { font-family: inherit; }
+  .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .hit { fill: transparent; cursor: pointer; }
+  .hit:hover { fill: rgba(14, 23, 33, .05); }
+
+  .hbars { display: flex; flex-direction: column; gap: 2px; --lblw: 190px; }
+  .hbars button.row {
+    all: unset; box-sizing: border-box; display: grid; grid-template-columns: var(--lblw) minmax(0, 1fr);
+    gap: 10px; align-items: center; padding: 3px 4px; border-radius: 4px; width: 100%;
+  }
+  .hbars .lbl { font-size: 13px; color: var(--text); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hbars .bar-cell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .hbars .bar { height: 16px; background: var(--bar); border-radius: 0 4px 4px 0; min-width: 2px; flex: none; }
+  .hbars .v { font-size: 12px; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hbars .row:hover { background: var(--tint); }
+  .hbars .row.dim .bar { opacity: .3; }
+  .hbars .row.sel .lbl { font-weight: 700; }
+  .hbars .row { cursor: pointer; }
+  .hbars .row:focus-visible { outline: 3px solid var(--focus); }
+  .empty { color: var(--text-3); font-size: 14px; padding: 20px 0; }
+
+  /* Tooltip */
+  #tip {
+    position: fixed; pointer-events: none; z-index: 20; background: #fff; color: var(--text);
+    border: 1px solid var(--border); border-radius: 8px; box-shadow: 0 4px 16px rgba(0,0,0,.12);
+    padding: 8px 10px; font-size: 13px; max-width: 300px; display: none;
+  }
+  #tip b { font-weight: 600; }
+  #tip .tr { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+  #tip .tr span:last-child { font-variant-numeric: tabular-nums; padding-left: 12px; }
+
+  /* Tabla */
+  .table-tools { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .table-tools input { max-width: 340px; }
+  .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  table { border-collapse: collapse; width: 100%; min-width: 900px; font-size: 13px; }
+  th, td { padding: 8px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--grid); }
+  th { background: #f4f4f1; font-weight: 600; position: sticky; top: 0; white-space: nowrap; }
+  th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+  th button:focus-visible { outline: 3px solid var(--focus); }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  td .muted { color: var(--text-3); font-size: 12px; }
+  td:nth-child(2) { white-space: nowrap; }
+  .pager { display: flex; gap: 8px; align-items: center; justify-content: flex-end; margin-top: 10px; font-size: 13px; color: var(--text-2); }
+  .notes { margin-top: 24px; font-size: 13px; color: var(--text-2); }
+  .notes h2 { color: var(--text); }
+  .notes ul { padding-left: 18px; margin: 6px 0; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .hbars { --lblw: 175px; }
+  }
+  @media (max-width: 560px) {
+    header.top::after { width: 14%; }
+    header.top .wrap { flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
+    .logo img { height: 44px; }
+    .filters { position: static; }
+    .field { flex-basis: calc(50% - 5px); }
+    .kpis { grid-template-columns: minmax(0, 1fr); }
+    .hbars button.row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .hbars .lbl { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="head-text">
+      <h1>Distribución de cupo fiscal</h1>
+      <p class="sub">Recursos de Cooperación Internacional financiera no reembolsable a entidades del orden nacional e incorporados en su presupuesto general.</p>
+      <p class="sub meta">Cifras en pesos colombianos corrientes · Corte: <span id="corte"></span></p>
+    </div>
+    <!-- Logo oficial servido desde apccolombia.gov.co; reemplazar por una copia local al publicar -->
+    <a class="logo" href="https://www.apccolombia.gov.co" target="_blank" rel="noopener">
+      <img src="https://www.apccolombia.gov.co/sites/default/files/2025-11/APC-imgMesa%20de%20trabajo%2014.svg" alt="APC-Colombia, Agencia Presidencial de Cooperación Internacional de Colombia">
+    </a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="filters" aria-label="Filtros">
+    <div class="filters-row">
+      <div id="ms-host" style="display:contents"></div>
+      <button class="btn" id="reset" type="button">Limpiar filtros</button>
+    </div>
+    <div class="chips" id="chips" aria-label="Filtros activos"></div>
+  </section>
+
+  <section class="kpis" aria-live="polite" aria-label="Indicadores principales">
+    <div class="kpi"><div class="lab">Proyectos de inversión</div><div class="val" id="k-proy"></div><div class="note">BPIN distintos</div></div>
+    <div class="kpi"><div class="lab">Entidades</div><div class="val" id="k-ent"></div><div class="note">receptoras</div></div>
+    <div class="kpi"><div class="lab">Cooperantes</div><div class="val" id="k-coop"></div></div>
+  </section>
+
+  <section class="grid">
+    <article class="card full">
+      <h2>Monto distribuido por vigencia y cooperante</h2>
+      <p class="card-sub">Miles de millones de pesos. Haga clic en uno o varios años para filtrar.</p>
+      <ul class="legend" id="lg-stack"></ul>
+      <div class="chart" id="ch-stack"></div>
+    </article>
+
+    <article class="card">
+      <h2>Monto por cooperante</h2>
+      <p class="card-sub">Miles de millones de pesos. Haga clic para agregar o quitar del filtro.</p>
+      <div id="ch-coop"></div>
+    </article>
+
+    <article class="card">
+      <h2>Monto por sector</h2>
+      <p class="card-sub">Miles de millones de pesos. Haga clic para agregar o quitar del filtro.</p>
+      <div id="ch-sec"></div>
+    </article>
+
+    <article class="card full">
+      <h2>Entidades con mayor monto distribuido</h2>
+      <p class="card-sub">Las 10 primeras según los filtros. Miles de millones de pesos. Haga clic para agregar o quitar del filtro.</p>
+      <div id="ch-ent"></div>
+    </article>
+
+    <article class="card full">
+      <h2>Detalle de la distribución</h2>
+      <div class="table-tools">
+        <div class="field" style="flex:1 1 260px; max-width:360px">
+          <label for="q">Buscar en el detalle</label>
+          <input type="search" id="q" placeholder="Entidad, proyecto, BPIN, resolución…">
+        </div>
+        <button class="btn" id="dl" type="button">Descargar CSV</button>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <caption class="sr-only">Registros de distribución del cupo fiscal según los filtros seleccionados</caption>
+          <thead><tr id="thead"></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+      <div class="pager" id="pager"></div>
+    </article>
+  </section>
+
+  <section class="notes">
+    <h2>Notas metodológicas</h2>
+    <ul>
+      <li>Fuente: APC-Colombia, con base en las resoluciones de distribución del cupo fiscal para donaciones de Cooperación Internacional.</li>
+      <li>Solo se incluyen recursos incorporados en el presupuesto de las entidades.</li>
+      <li>La vigencia 2026 está en curso y sus cifras son parciales.</li>
+    </ul>
+  </section>
+</main>
+
+<div id="tip" role="tooltip"></div>
+
+<script src="datos.js"></script>
+<script>
+(function () {
+  "use strict";
+  const D = window.DATOS_CUPO;
+  const SVGNS = "http://www.w3.org/2000/svg";
+  const COLORS = { "Unión Europea": "var(--s1)", "BID": "var(--s2)", "Banco Mundial": "var(--s3)", "AECID": "var(--s4)" };
+  const STACK = ["Unión Europea", "BID", "Banco Mundial", "AECID", "Otros cooperantes"];
+  const VIG_CURSO = Math.max(...D.vigencias.filter(v => v.estado === "En curso").map(v => v.vig), -Infinity);
+
+  // ---------- datos: una fila por operación × cooperante (monto atribuido)
+  const opById = new Map(D.operaciones.map(o => [o.id, o]));
+  const ROWS = D.cooperantes.map(c => Object.assign({}, opById.get(c.id), { coop: c.coop, tipo: c.tipo, monto: c.monto, prov: c.prov }));
+  const VIGS = D.vigencias.map(v => v.vig).sort((a, b) => a - b);
+
+  const state = { vig: new Set(), sec: new Set(), ent: new Set(), coop: new Set(), tipo: new Set() };
+  const KEYS = Object.keys(state);
+  const fieldOf = { vig: r => String(r.vig), sec: r => r.sec, ent: r => r.ent, coop: r => r.coop, tipo: r => r.tipo };
+
+  function filtered(except) {
+    return ROWS.filter(r => KEYS.every(k => k === except || !state[k].size || state[k].has(fieldOf[k](r))));
+  }
+  const sum = (arr, f) => arr.reduce((a, r) => a + f(r), 0);
+  const distinct = (arr, f) => new Set(arr.map(f)).size;
+  function groupSum(arr, f) {
+    const m = new Map();
+    arr.forEach(r => m.set(f(r), (m.get(f(r)) || 0) + r.monto));
+    return m;
+  }
+  const isDim = (k, v) => state[k].size > 0 && !state[k].has(String(v));
+  const esc = x => String(x).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+  // ---------- formatos (es-CO)
+  const nf0 = new Intl.NumberFormat("es-CO", { maximumFractionDigits: 0 });
+  const nf1 = new Intl.NumberFormat("es-CO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const pct = x => nf0.format(Math.round(x * 100)) + " %";
+  const cop = n => "$" + nf0.format(n);
+  const millones = n => "$" + nf0.format(Math.round(n / 1e6)) + " millones";
+  const milM = n => nf1.format(n / 1e9);
+
+  // ---------- tooltip
+  const tip = document.getElementById("tip");
+  function showTip(html, ev) {
+    tip.innerHTML = html; tip.style.display = "block";
+    const pad = 14, w = tip.offsetWidth, h = tip.offsetHeight;
+    let x = ev.clientX + pad, y = ev.clientY + pad;
+    if (x + w > innerWidth - 8) x = ev.clientX - w - pad;
+    if (y + h > innerHeight - 8) y = ev.clientY - h - pad;
+    tip.style.left = Math.max(8, x) + "px"; tip.style.top = Math.max(8, y) + "px";
+  }
+  const hideTip = () => { tip.style.display = "none"; };
+  const tr = (sw, a, b) => `<div class="tr"><span>${sw ? `<span class="sw" style="background:${sw}"></span> ` : ""}${a}</span><span>${b}</span></div>`;
+
+  // ---------- filtros (selección múltiple)
+  const LABEL = { vig: "Vigencia", sec: "Sector", ent: "Entidad", coop: "Cooperante", tipo: "Tipo de cooperante" };
+  const ALL = { vig: "Todas", sec: "Todos", ent: "Todas", coop: "Todos", tipo: "Todos" };
+  const ui = {};
+  const msHost = document.getElementById("ms-host");
+
+  function closeAll(except) {
+    KEYS.forEach(k => {
+      if (k !== except && !ui[k].pop.hidden) { ui[k].pop.hidden = true; ui[k].btn.setAttribute("aria-expanded", "false"); }
+    });
+  }
+  // búsqueda sin distinguir mayúsculas ni tildes
+  const norm = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  function applySearch(k) {
+    const t = ui[k].search ? norm(ui[k].search.value.trim()) : "";
+    ui[k].list.querySelectorAll("label").forEach(l => { l.hidden = !!t && !norm(l.textContent).includes(t); });
+  }
+  KEYS.forEach(k => {
+    const f = document.createElement("div");
+    f.className = "field ms";
+    const conBusqueda = k === "ent" || k === "coop" || k === "sec";
+    f.innerHTML = `<span class="flabel" id="l-${k}">${LABEL[k]}</span>
+      <button type="button" class="ms-btn" aria-haspopup="true" aria-expanded="false" aria-controls="p-${k}" aria-labelledby="l-${k} v-${k}">
+        <span class="ms-val" id="v-${k}"></span></button>
+      <div class="ms-pop" id="p-${k}" hidden role="group" aria-labelledby="l-${k}">
+        ${conBusqueda ? `<input type="search" placeholder="Buscar…" aria-label="Buscar ${LABEL[k].toLowerCase()}">` : ""}
+        <div class="ms-list"></div>
+        <div class="ms-acts">
+          <button type="button" class="linkbtn" data-act="all">Seleccionar todo</button>
+          <button type="button" class="linkbtn" data-act="none">Quitar selección</button>
+        </div>
+      </div>`;
+    msHost.appendChild(f);
+    const u = ui[k] = {
+      btn: f.querySelector(".ms-btn"), val: f.querySelector(".ms-val"), pop: f.querySelector(".ms-pop"),
+      list: f.querySelector(".ms-list"), search: f.querySelector("input[type=search]"),
+    };
+    u.btn.addEventListener("click", () => {
+      const open = u.pop.hidden;
+      closeAll(k);
+      u.pop.hidden = !open;
+      u.btn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        // si el panel se sale por la derecha, se alinea al borde derecho del filtro
+        u.pop.style.left = ""; u.pop.style.right = "";
+        if (u.pop.getBoundingClientRect().right > document.documentElement.clientWidth - 8) { u.pop.style.left = "auto"; u.pop.style.right = "0"; }
+        (u.search || u.list.querySelector("input"))?.focus();
+      }
+    });
+    u.list.addEventListener("change", ev => {
+      const v = ev.target.value;
+      ev.target.checked ? state[k].add(v) : state[k].delete(v);
+      page = 0; render();
+      u.list.querySelector(`input[value="${CSS.escape(v)}"]`)?.focus();
+    });
+    if (u.search) u.search.addEventListener("input", () => applySearch(k));
+    f.querySelector(".ms-acts").addEventListener("click", ev => {
+      const act = ev.target.dataset.act;
+      if (!act) return;
+      if (act === "none") state[k].clear();
+      else u.list.querySelectorAll("label:not([hidden]) input").forEach(i => state[k].add(i.value));
+      page = 0; render();
+    });
+    f.addEventListener("keydown", ev => { if (ev.key === "Escape" && !u.pop.hidden) { closeAll(); u.btn.focus(); } });
+  });
+  document.addEventListener("click", ev => { if (!ev.target.closest(".ms")) closeAll(); });
+
+  function fillFilters() {
+    KEYS.forEach(k => {
+      const u = ui[k];
+      const vals = [...new Set([...filtered(k).map(fieldOf[k]), ...state[k]])];
+      vals.sort(k === "vig" ? (a, b) => b - a : (a, b) => a.localeCompare(b, "es"));
+      u.list.innerHTML = vals.map(v => `<label><input type="checkbox" value="${esc(v)}" ${state[k].has(v) ? "checked" : ""}>
+        <span>${esc(v)}${k === "vig" && +v === VIG_CURSO ? " (en curso)" : ""}</span></label>`).join("");
+      applySearch(k);
+      const sel = [...state[k]].sort(k === "vig" ? (a, b) => a - b : (a, b) => a.localeCompare(b, "es"));
+      u.val.textContent = !sel.length ? ALL[k] : sel.length === 1 ? sel[0]
+        : k === "vig" && sel.length <= 3 ? sel.join(", ") : "Varios (" + sel.length + ")";
+      u.val.classList.toggle("on", sel.length > 0);
+    });
+    const chips = document.getElementById("chips");
+    chips.innerHTML = "";
+    KEYS.forEach(k => [...state[k]].forEach(v => {
+      const c = document.createElement("span");
+      c.className = "chip";
+      c.innerHTML = `<span><b>${LABEL[k]}:</b> ${esc(v)}</span><button type="button" aria-label="Quitar ${esc(v)} del filtro">×</button>`;
+      c.querySelector("button").addEventListener("click", () => toggle(k, v));
+      chips.appendChild(c);
+    }));
+  }
+  const toggle = (k, v) => { state[k].has(v) ? state[k].delete(v) : state[k].add(v); page = 0; render(); };
+  document.getElementById("reset").addEventListener("click", () => { KEYS.forEach(k => state[k].clear()); page = 0; render(); });
+
+  // ---------- KPIs
+  function renderKpis(rows) {
+    document.getElementById("k-ent").textContent = nf0.format(distinct(rows, r => r.ent));
+    document.getElementById("k-coop").textContent = nf0.format(distinct(rows, r => r.coop));
+    document.getElementById("k-proy").textContent = nf0.format(distinct(rows, r => r.bpin));
+  }
+
+  // ---------- utilidades SVG
+  function el(tag, attrs, parent) {
+    const n = document.createElementNS(SVGNS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  function topRounded(x, y, w, h, r) {
+    r = Math.min(r, h, w / 2);
+    if (h <= 0) return "";
+    return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+  }
+  function niceMax(v) {
+    if (v <= 0) return 1;
+    const p = Math.pow(10, Math.floor(Math.log10(v))), n = v / p;
+    return ([1, 1.2, 1.6, 2, 2.4, 3, 4, 5, 6, 8, 10].find(s => n <= s)) * p;
+  }
+  function frame(host, maxVal, ariaLabel) {
+    const W = Math.max(300, host.clientWidth), H = W < 500 ? 230 : 260;
+    const m = { l: 40, r: 8, t: 22, b: 26 };
+    host.innerHTML = "";
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": ariaLabel }, host);
+    const top = niceMax(maxVal), iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const y = v => m.t + ih - (v / top) * ih;
+    for (let i = 0; i <= 4; i++) {
+      const v = top * i / 4, yy = y(v);
+      el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: "var(--grid)", "stroke-width": 1 }, svg);
+      const t = el("text", { x: m.l - 6, y: yy + 4, "text-anchor": "end", "font-size": 11, fill: "var(--text-3)" }, svg);
+      t.textContent = nf0.format(v / 1e9);
+    }
+    const band = iw / VIGS.length;
+    const x = i => m.l + band * i + band / 2;
+    const narrow = band < 46;
+    VIGS.forEach((v, i) => {
+      const t = el("text", { x: x(i), y: H - 8, "text-anchor": "middle", "font-size": narrow ? 11 : 12,
+        fill: state.vig.has(String(v)) ? "var(--text)" : "var(--text-2)", "font-weight": state.vig.has(String(v)) ? 700 : 400 }, svg);
+      t.textContent = (narrow ? "'" + String(v).slice(2) : v) + (v === VIG_CURSO ? "*" : "");
+    });
+    return { svg, y, x, band, m, W, H, fs: narrow ? 10 : 12 };
+  }
+  function hitColumn(f, i, vig, html) {
+    const r = el("rect", { class: "hit", x: f.x(i) - f.band / 2, y: f.m.t, width: f.band, height: f.H - f.m.t - f.m.b,
+      tabindex: 0, role: "button", "aria-label": `Filtrar vigencia ${vig}` }, f.svg);
+    r.addEventListener("mousemove", ev => showTip(html, ev));
+    r.addEventListener("mouseleave", hideTip);
+    r.addEventListener("click", () => { hideTip(); toggle("vig", String(vig)); });
+    r.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); toggle("vig", String(vig)); } });
+  }
+
+  // ---------- gráfico 2: apilado por cooperante
+  function renderStack() {
+    const host = document.getElementById("ch-stack");
+    const rows = filtered("vig");
+    const by = new Map(VIGS.map(v => [v, new Map(STACK.map(s => [s, 0]))]));
+    rows.forEach(r => {
+      const s = COLORS[r.coop] ? r.coop : "Otros cooperantes";
+      by.get(r.vig).set(s, by.get(r.vig).get(s) + r.monto);
+    });
+    const present = STACK.filter(s => VIGS.some(v => by.get(v).get(s) > 0));
+    document.getElementById("lg-stack").innerHTML = present.map(s =>
+      `<li><span class="sw" style="background:${COLORS[s] || "var(--other)"}"></span>${s}</li>`).join("");
+    const totals = VIGS.map(v => sum([...by.get(v).values()], x => x));
+    const f = frame(host, Math.max(...totals, 1), "Monto distribuido por vigencia y cooperante");
+    const bw = Math.min(28, f.band * 0.6), GAP = 2;
+    VIGS.forEach((v, i) => {
+      const g = el("g", { opacity: isDim("vig", v) ? 0.3 : 1 }, f.svg);
+      const x0 = f.x(i) - bw / 2;
+      let acc = 0;
+      const segs = present.map(s => ({ s, val: by.get(v).get(s) })).filter(d => d.val > 0);
+      segs.forEach((d, j) => {
+        const yTop = f.y(acc + d.val), yBot = f.y(acc);
+        const h = yBot - yTop - (j > 0 ? GAP : 0);
+        const fill = COLORS[d.s] || "var(--other)";
+        if (h > 0) {
+          if (j === segs.length - 1) el("path", { d: topRounded(x0, yTop, bw, h, 4), fill }, g);
+          else el("rect", { x: x0, y: yTop, width: bw, height: h, fill }, g);
+        }
+        acc += d.val;
+      });
+      if (totals[i] > 0) {
+        const t = el("text", { x: f.x(i), y: f.y(totals[i]) - 6, "text-anchor": "middle", "font-size": f.fs, fill: "var(--text-2)" }, g);
+        t.textContent = nf0.format(totals[i] / 1e9);
+      }
+      hitColumn(f, i, v, `<b>${v}${v === VIG_CURSO ? " (en curso)" : ""}</b>` +
+        segs.slice().reverse().map(d => tr(COLORS[d.s] || "var(--other)", d.s, milM(d.val) + " mil M")).join("") +
+        tr("", "<b>Total</b>", `<b>${milM(totals[i])} mil M</b>`));
+    });
+  }
+
+  // ---------- barras horizontales
+  function renderHBars(hostId, key, labelOf, limit) {
+    const host = document.getElementById(hostId);
+    const rows = filtered(key);
+    const total = sum(rows, r => r.monto);
+    let items = [...groupSum(rows, fieldOf[key])].map(([k, v]) => ({ k, v })).sort((a, b) => b.v - a.v);
+    if (limit) {
+      const sel = items.filter(d => state[key].has(d.k));
+      items = items.slice(0, limit);
+      sel.forEach(d => { if (!items.includes(d)) items.push(d); });
+    }
+    if (!items.length) { host.innerHTML = '<p class="empty">Sin datos para los filtros seleccionados.</p>'; return; }
+    const max = items[0].v;
+    host.innerHTML = "";
+    const wrap = document.createElement("div");
+    wrap.className = "hbars";
+    items.forEach(d => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "row" + (state[key].size ? (state[key].has(d.k) ? " sel" : " dim") : "");
+      b.setAttribute("aria-pressed", state[key].has(d.k));
+      b.setAttribute("aria-label", `${d.k}: ${millones(d.v)}. Filtrar`);
+      const lbl = labelOf ? labelOf(d.k) : d.k;
+      b.innerHTML = `<span class="lbl" title="${d.k}">${lbl}</span>
+        <span class="bar-cell"><span class="bar" style="width:calc((100% - 70px) * ${d.v / max})"></span><span class="v">${milM(d.v)}</span></span>`;
+      b.addEventListener("click", () => { hideTip(); toggle(key, d.k); });
+      b.addEventListener("mousemove", ev => showTip(`<b>${d.k}</b>` + tr("", "Monto", cop(d.v)) + tr("", "Participación", pct(total ? d.v / total : 0)), ev));
+      b.addEventListener("mouseleave", hideTip);
+      wrap.appendChild(b);
+    });
+    host.appendChild(wrap);
+  }
+  const shortEnt = new Map(D.operaciones.map(o => [o.ent, o.entc]));
+
+  // ---------- tabla
+  const COLS = [
+    { k: "vig", t: "Vigencia" }, { k: "res", t: "Resolución" }, { k: "ent", t: "Entidad" },
+    { k: "sec", t: "Sector" }, { k: "coops", t: "Cooperante(s)" }, { k: "proy", t: "Proyecto de inversión" },
+    { k: "monto", t: "Monto (COP)", num: true },
+  ];
+  let sortK = "vig", sortDir = 1, page = 0;
+  const PAGE = 15;
+  const q = document.getElementById("q");
+  q.addEventListener("input", () => { page = 0; renderTable(); });
+
+  function tableRows() {
+    const m = new Map();
+    filtered().forEach(r => {
+      let o = m.get(r.id);
+      if (!o) { o = Object.assign({}, opById.get(r.id), { monto: 0, coopList: [], prov: false }); m.set(r.id, o); }
+      o.monto += r.monto; o.coopList.push(r.coop); o.prov = o.prov || r.prov;
+    });
+    let rows = [...m.values()].map(o => Object.assign(o, { coops: o.coopList.join("; ") }));
+    const term = norm(q.value.trim());
+    if (term) rows = rows.filter(o => norm([o.res, o.ent, o.entc, o.sec, o.coops, o.proy, o.bpin, String(o.vig)].join(" ")).includes(term));
+    rows.sort((a, b) => {
+      const A = a[sortK], B = b[sortK];
+      const c = typeof A === "number" ? A - B : String(A).localeCompare(String(B), "es");
+      return (c || a.id - b.id) * sortDir;
+    });
+    return rows;
+  }
+  function renderTable() {
+    const rows = tableRows();
+    document.getElementById("thead").innerHTML = COLS.map(c =>
+      `<th class="${c.num ? "num" : ""}" aria-sort="${sortK === c.k ? (sortDir > 0 ? "ascending" : "descending") : "none"}">
+        <button type="button" data-k="${c.k}">${c.t}${sortK === c.k ? (sortDir > 0 ? " ▲" : " ▼") : ""}</button></th>`).join("");
+    document.querySelectorAll("#thead button").forEach(b => b.addEventListener("click", () => {
+      sortDir = sortK === b.dataset.k ? -sortDir : (b.dataset.k === "monto" ? -1 : 1);
+      sortK = b.dataset.k; renderTable();
+    }));
+    const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+    page = Math.min(page, pages - 1);
+    document.getElementById("tbody").innerHTML = rows.length ? rows.slice(page * PAGE, page * PAGE + PAGE).map(o => `<tr>
+      <td>${o.vig}</td>
+      <td>${esc(o.res)}<div class="muted">${o.fecha.split("-").reverse().join("/")}</div></td>
+      <td>${esc(o.ent)}</td>
+      <td>${esc(o.sec)}</td>
+      <td>${esc(o.coops)}</td>
+      <td>${esc(o.proy)}<div class="muted">BPIN ${o.bpin}</div></td>
+      <td class="num">${cop(o.monto)}</td></tr>`).join("")
+      : `<tr><td colspan="${COLS.length}" class="empty">No hay registros para los filtros o la búsqueda.</td></tr>`;
+    const pager = document.getElementById("pager");
+    pager.innerHTML = `<span>${nf0.format(rows.length)} registros · página ${page + 1} de ${pages}</span>
+      <button class="btn" type="button" id="prev" ${page === 0 ? "disabled" : ""}>Anterior</button>
+      <button class="btn" type="button" id="next" ${page >= pages - 1 ? "disabled" : ""}>Siguiente</button>`;
+    document.getElementById("prev").onclick = () => { page--; renderTable(); };
+    document.getElementById("next").onclick = () => { page++; renderTable(); };
+  }
+
+  // ---------- descarga CSV
+  function csvDownload(rows, cols, name) {
+    const cell = v => { const s = v == null ? "" : String(v); return /[",;\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+    const txt = "﻿" + [cols.map(c => c[1]).join(","), ...rows.map(r => cols.map(c => cell(r[c[0]])).join(","))].join("\r\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/csv;charset=utf-8" }));
+    a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  }
+  const CSV_COLS = [["vig", "Vigencia"], ["res", "N° Resolución"], ["fecha", "Fecha expedición"], ["ent", "Entidad"],
+    ["sec", "Sector"], ["coop", "Cooperante"], ["tipo", "Tipo de cooperante"], ["bpin", "BPIN"],
+    ["proy", "Proyecto de inversión"], ["monto", "Monto (COP)"]];
+  document.getElementById("dl").addEventListener("click", () => {
+    const ids = new Set(tableRows().map(o => o.id));
+    csvDownload(filtered().filter(r => ids.has(r.id)), CSV_COLS, "cupo_fiscal_filtrado.csv");
+  });
+
+  // ---------- render
+  function render() {
+    fillFilters();
+    document.getElementById("reset").disabled = KEYS.every(k => !state[k].size);
+    renderKpis(filtered());
+    renderStack();
+    renderHBars("ch-coop", "coop");
+    renderHBars("ch-sec", "sec");
+    renderHBars("ch-ent", "ent", k => shortEnt.get(k) || k, 10);
+    renderTable();
+  }
+
+  document.getElementById("corte").textContent = D.fecha_corte;
+  render();
+
+  let rt;
+  addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderStack, 120); });
+
+  // Altura para el iframe del sitio web: el sitio anfitrión puede escuchar este mensaje y ajustar la altura.
+  if (window.parent !== window && "ResizeObserver" in window) {
+    new ResizeObserver(() => parent.postMessage({ type: "apc-cupo-fiscal-altura", altura: document.documentElement.scrollHeight }, "*"))
+      .observe(document.body);
+  }
+})();
+</script>
+</body>
+</html>
