@@ -181,6 +181,11 @@
     .grid { grid-template-columns: minmax(0, 1fr); }
     .hbars { --lblw: 175px; }
   }
+  /* Modo insertado (iframe en apccolombia.gov.co o ?embed=1): sin banner, la página anfitriona ya tiene título y logo */
+  .embed-meta { display: none; margin: 0; padding: 14px 0 4px; font-size: 13px; color: var(--text-2); }
+  .embed header.top { display: none; }
+  .embed .embed-meta { display: block; }
+  .embed .filters { position: static; }
   @media (max-width: 560px) {
     header.top::after { width: 14%; }
     header.top .wrap { flex-direction: column-reverse; align-items: flex-start; gap: 14px; }
@@ -192,6 +197,15 @@
     .hbars .lbl { text-align: left; }
   }
 </style>
+<script>
+  // Insertado en otra página (iframe) o con ?embed=1 → sin banner. Con ?embed=0 se fuerza el banner.
+  (function () {
+    var p = new URLSearchParams(location.search).get("embed");
+    var enIframe = false;
+    try { enIframe = window.self !== window.top; } catch (e) { enIframe = true; }
+    if (p === "1" || (enIframe && p !== "0")) document.documentElement.classList.add("embed");
+  })();
+</script>
 </head>
 <body>
 <header class="top">
@@ -209,6 +223,7 @@
 </header>
 
 <main class="wrap">
+  <p class="embed-meta">Cifras en pesos colombianos corrientes · Corte: <span class="corte"></span></p>
   <section class="filters" aria-label="Filtros">
     <div class="filters-row">
       <div id="ms-host" style="display:contents"></div>
@@ -641,7 +656,7 @@
     renderTable();
   }
 
-  document.getElementById("corte").textContent = D.fecha_corte;
+  document.querySelectorAll("#corte, .corte").forEach(n => { n.textContent = D.fecha_corte; });
   render();
 
   let rt;
@@ -649,7 +664,7 @@
 
   // Altura para el iframe del sitio web: el sitio anfitrión puede escuchar este mensaje y ajustar la altura.
   if (window.parent !== window && "ResizeObserver" in window) {
-    new ResizeObserver(() => parent.postMessage({ type: "apc-cupo-fiscal-altura", altura: document.documentElement.scrollHeight }, "*"))
+    new ResizeObserver(() => parent.postMessage({ type: "apc-cupo-fiscal-altura", altura: Math.ceil(document.body.getBoundingClientRect().height) }, "*"))
       .observe(document.body);
   }
 })();
